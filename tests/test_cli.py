@@ -1,5 +1,6 @@
 """Интеграционные тесты командной строки и примеров."""
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -20,7 +21,6 @@ def run_cli(*args):
 
 def cli_environment():
     """Зафиксировать UTF-8 для тестового дочернего процесса."""
-    import os
     return dict(os.environ, PYTHONIOENCODING='utf-8')
 
 
@@ -102,3 +102,13 @@ class CliTests(unittest.TestCase):
             proc = run_cli('-i', path)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(yaml.safe_load(proc.stdout), 42)
+
+    def test_utf8_output(self):
+        """Вывод UTF-8 не зависит от системной кодировки."""
+        command = [sys.executable, '-m', 'src.main', '-i',
+                   str(ROOT / 'examples' / 'library.cfg')]
+        env = dict(os.environ, PYTHONIOENCODING='ascii')
+        proc = subprocess.run(command, cwd=ROOT, capture_output=True,
+                              env=env)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn('Центральная', proc.stdout.decode('utf-8'))
