@@ -1,0 +1,17 @@
+start: declaration* value
+declaration: name ":=" value ";"
+?value: INT -> number
+      | STRING -> string
+      | dictionary
+      | "#{" name "}" -> reference
+dictionary: BEGIN pair* END
+pair: name ":=" value ";"
+?name: NAME | BEGIN | END
+BEGIN.2: /begin(?![a-zA-Z0-9])/
+END.2: /end(?![a-zA-Z0-9])/
+NAME: /[a-zA-Z][a-zA-Z0-9]*/
+INT: /[+-]?(?:[1-9][0-9]*|0)(?![0-9])/
+STRING: /@"[^"\r\n]*"/
+%ignore /%[^\r\n]*/
+%import common.WS
+%ignore WS
